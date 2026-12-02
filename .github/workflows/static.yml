@@ -52,7 +52,7 @@ jobs:
 
       # --- Assemble the deployable site tree ---
       # landing/ becomes the site root; the built app is nested at /walkthrough/
-      # (matching vite base '/WARDRESS/walkthrough/').
+      # (matching vite base '/Wardress/walkthrough/').
       - name: Assemble _site
         run: |
           mkdir -p _site
