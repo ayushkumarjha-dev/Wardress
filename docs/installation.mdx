@@ -35,14 +35,14 @@ Choose one of the following commands, paste it into PowerShell, and hit Enter. T
     Use this if you do not have Git installed. It downloads the repository ZIP archive, extracts it, and executes the installer:
 
     ```powershell
-    Invoke-WebRequest -Uri "https://github.com/Ns81000/WARDRESS/archive/refs/heads/main.zip" -OutFile "wardress.zip"; Expand-Archive "wardress.zip" -DestinationPath "."; cd WARDRESS-main; powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+    Invoke-WebRequest -Uri "https://github.com/ayushkumarjha-dev/Wardress/archive/refs/heads/main.zip" -OutFile "wardress.zip"; Expand-Archive "wardress.zip" -DestinationPath "."; cd Wardress-main; powershell -ExecutionPolicy Bypass -File scripts\install.ps1
     ```
   </Tab>
   <Tab title="Option B: Git-Based Installation">
     Use this if you have Git installed. It clones the repository and starts the installer:
 
     ```powershell
-    git clone https://github.com/Ns81000/WARDRESS.git; cd WARDRESS; powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+    git clone https://github.com/ayushkumarjha-dev/Wardress.git; cd Wardress; powershell -ExecutionPolicy Bypass -File scripts\install.ps1
     ```
   </Tab>
 </Tabs>

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/license/Ns81000/WARDRESS?style=for-the-badge&color=2e7d32" alt="License">
+  <img src="https://img.shields.io/github/license/ayushkumarjha-dev/Wardress?style=for-the-badge&color=2e7d32" alt="License">
   <img src="https://img.shields.io/badge/python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/react-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19">
   <img src="https://img.shields.io/badge/tailwind-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind v4">
@@ -55,13 +55,13 @@ Choose one of the following commands, paste it into PowerShell, and hit Enter. T
 *   **Option A: No-Git Installation (ZIP Download)**
     *Use this if you do not have Git installed. It downloads the repository ZIP archive, extracts it, and executes the installer:*
     ```powershell
-    Invoke-WebRequest -Uri "https://github.com/Ns81000/WARDRESS/archive/refs/heads/main.zip" -OutFile "wardress.zip"; Expand-Archive "wardress.zip" -DestinationPath "."; cd WARDRESS-main; powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+    Invoke-WebRequest -Uri "https://github.com/ayushkumarjha-dev/Wardress/archive/refs/heads/main.zip" -OutFile "wardress.zip"; Expand-Archive "wardress.zip" -DestinationPath "."; cd Wardress-main; powershell -ExecutionPolicy Bypass -File scripts\install.ps1
     ```
 
 *   **Option B: Git-Based Installation**
     *Use this if you have Git installed. It clones the repository and starts the installer:*
     ```powershell
-    git clone https://github.com/Ns81000/WARDRESS.git; cd WARDRESS; powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+    git clone https://github.com/ayushkumarjha-dev/Wardress.git; cd Wardress; powershell -ExecutionPolicy Bypass -File scripts\install.ps1
     ```
 
 *Optional Parameter*: You can override the default administrator email during installation by running the script manually with the `-AdminEmail` flag:
