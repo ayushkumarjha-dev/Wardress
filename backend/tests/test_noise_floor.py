@@ -131,9 +131,7 @@ def enqueued(monkeypatch: pytest.MonkeyPatch) -> list:
 
 async def _seed(db_factory, *, flag_threshold: float = 0.5):
     async with db_factory() as db:
-        site = Site(
-            name="Example", url="https://example.com/", flag_threshold=flag_threshold
-        )
+        site = Site(name="Example", url="https://example.com/", flag_threshold=flag_threshold)
         db.add(site)
         await db.commit()
         await db.refresh(site)
@@ -279,8 +277,8 @@ def test_detection_layers_doc_noise_floor_matches_module():
     from app.scanning import MATERIAL_CHANGE_RISK
     from worker.scan_tasks import NOISE_FLOOR
 
-    text = (
-        Path(__file__).resolve().parents[2] / "docs" / "detection-layers.mdx"
-    ).read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parents[2] / "docs" / "detection-layers.mdx").read_text(
+        encoding="utf-8"
+    )
     assert f"`NOISE_FLOOR = {NOISE_FLOOR:.2f}`" in text
     assert f"`MATERIAL_CHANGE_RISK = {MATERIAL_CHANGE_RISK:.2f}`" in text

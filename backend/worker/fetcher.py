@@ -123,8 +123,7 @@ CHALLENGE_POLL_MS = 1_000  # re-check cadence while waiting
 CHALLENGE_RETRY_WAIT_MS = 15_000
 
 BOT_PROTECTION_ERROR = (
-    "Site is behind bot protection that could not be bypassed "
-    "(Cloudflare challenge detected)"
+    "Site is behind bot protection that could not be bypassed (Cloudflare challenge detected)"
 )
 
 
@@ -162,6 +161,7 @@ def _classify_goto_failure(exc: PlaywrightError) -> str | None:
     if "net::err_" in first_line:
         return "network error"
     return None
+
 
 _CHALLENGE_TITLE_MARKERS = ("just a moment", "attention required")
 _CHALLENGE_MARKER_SELECTOR = ".cf-challenge-running, .cf-error-details"
@@ -434,9 +434,7 @@ async def fetch_page(url: str, *, allow_private_networks: bool = False) -> Fetch
     # (Finding: sync assert_url_allowed inside async functions). The
     # top-level SSRF gate runs before ANY browser work and is never
     # retried: a refusal is a policy decision, not a transient error.
-    await asyncio.to_thread(
-        assert_url_allowed, url, allow_private_networks=allow_private_networks
-    )
+    await asyncio.to_thread(assert_url_allowed, url, allow_private_networks=allow_private_networks)
 
     retry_count = 0
     nav_timeout_ms = NAV_TIMEOUT_MS
@@ -511,9 +509,7 @@ async def _capture_attempt(
         # Blink's AutomationControlled feature is the single loudest
         # "this is a bot" signal Chromium ships; disable it at launch
         # (worker/stealth.py owns the capture's browser shape).
-        browser = await pw.chromium.launch(
-            headless=True, args=BROWSER_LAUNCH_ARGS
-        )
+        browser = await pw.chromium.launch(headless=True, args=BROWSER_LAUNCH_ARGS)
         try:
             context = await browser.new_context(
                 user_agent=CAPTURE_USER_AGENT,
@@ -583,9 +579,7 @@ async def _capture_attempt(
             # Phase-2 shape exactly.
             challenge_deadline = nav_deadline
             if challenge_wait_ms > CHALLENGE_WAIT_MS:
-                challenge_deadline = max(
-                    nav_deadline, time.monotonic() + challenge_wait_ms / 1000
-                )
+                challenge_deadline = max(nav_deadline, time.monotonic() + challenge_wait_ms / 1000)
             await page.wait_for_timeout(SETTLE_MS)
             final_url = page.url
 
@@ -623,9 +617,7 @@ async def _capture_attempt(
             # the page makes still flows through the route guard
             # installed above. Never raises; dismiss_banners returns
             # {"dismissed", "selector", "attempts"}.
-            banner_evidence = await dismiss_banners(
-                page, timeout_ms=BANNER_DISMISS_TIMEOUT_MS
-            )
+            banner_evidence = await dismiss_banners(page, timeout_ms=BANNER_DISMISS_TIMEOUT_MS)
 
             # Page confirmed real (PROMPT-002 Phase 3): scroll it so
             # IntersectionObserver/scroll-event lazy content below the
@@ -636,9 +628,7 @@ async def _capture_attempt(
             # pass. Both helpers never raise (a failed scroll must not
             # fail a capture), and every request the lazy loaders fire
             # still goes through the SSRF route guard installed above.
-            scroll_evidence = await auto_scroll_page(
-                page, max_scroll_time_ms=MAX_SCROLL_TIME_MS
-            )
+            scroll_evidence = await auto_scroll_page(page, max_scroll_time_ms=MAX_SCROLL_TIME_MS)
             stability_evidence = await wait_for_content_stable(page)
             logger.debug(
                 "Capture page preparation: scroll=%s stability=%s",

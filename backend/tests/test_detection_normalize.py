@@ -73,8 +73,7 @@ def test_implausible_dates_untouched() -> None:
 
 def test_uuids_normalized_both_cases() -> None:
     html, summary = normalize_html(
-        "<p>id=550e8400-e29b-41d4-a716-446655440000 "
-        "id=550E8400-E29B-41D4-A716-446655440000</p>"
+        "<p>id=550e8400-e29b-41d4-a716-446655440000 id=550E8400-E29B-41D4-A716-446655440000</p>"
     )
     assert "550e8400" not in html.lower()
     assert summary["uuids"] == 2
@@ -123,14 +122,12 @@ def test_code_block_text_is_normalized() -> None:
     assert summary == {"iso_datetimes": 1}
 
 
-
 # --- URL attributes (query only; path/domain/fragment preserved) ---
 
 
 def test_cache_bust_query_values_normalized() -> None:
     html, summary = normalize_html(
-        '<script src="/app.js?_=1735689600123"></script>'
-        '<link href="/style.css?v=1699999999">'
+        '<script src="/app.js?_=1735689600123"></script><link href="/style.css?v=1699999999">'
     )
     assert "1735689600123" not in html
     assert "1699999999" not in html
@@ -138,7 +135,9 @@ def test_cache_bust_query_values_normalized() -> None:
 
 
 def test_meaningful_query_values_untouched() -> None:
-    html, _ = normalize_html('<a href="/search?page=2&t=legal&v=3&redirect=https://evil.com/x?cb=1">')
+    html, _ = normalize_html(
+        '<a href="/search?page=2&t=legal&v=3&redirect=https://evil.com/x?cb=1">'
+    )
     assert "/search?page=2&t=legal&v=3&redirect=https://evil.com/x?cb=1" in html
 
 
@@ -394,4 +393,3 @@ def test_baseline_html_missing_gates_before_normalization() -> None:
     )
     assert results["layer2_dom_structure"]["skipped"] is True
     assert "artifact unavailable" in results["layer2_dom_structure"]["evidence"]["reason"]
-

@@ -253,8 +253,7 @@ LAZY_HTML = (
 )
 SHORT_HTML = "<html><head><title>short</title></head><body><p>tiny</p></body></html>"
 TALL_STATIC_HTML = (
-    "<html><head><title>tall</title></head>"
-    "<body><div style='height:6000px'></div></body></html>"
+    "<html><head><title>tall</title></head><body><div style='height:6000px'></div></body></html>"
 )
 
 
@@ -348,4 +347,3 @@ async def test_fetch_page_static_page_still_captures(browser, scroll_target, fas
     assert "tiny" in result.html
     assert result.screenshot.startswith(b"\x89PNG")
     assert result.final_url == f"{scroll_target}/short"
-

@@ -15,8 +15,6 @@ Each test pins one Phase 4C finding as observed behavior (not correctness):
    implementations (the drift class services.py exists to eliminate).
 """
 
-import uuid
-
 import httpx
 import pytest
 from celery import Celery

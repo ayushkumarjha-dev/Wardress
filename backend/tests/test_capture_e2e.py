@@ -85,9 +85,7 @@ MINIMUM_SITES = {
     "E-commerce": 5,
 }
 
-_SECTION_RE = re.compile(
-    r"^#\s*(" + r"|".join(re.escape(c) for c in CATEGORY_ORDER) + r")\s*$"
-)
+_SECTION_RE = re.compile(r"^#\s*(" + r"|".join(re.escape(c) for c in CATEGORY_ORDER) + r")\s*$")
 
 # --- Validation targets ------------------------------------------------------
 
@@ -138,14 +136,10 @@ def load_sites() -> dict[str, list[str]]:
         if line.startswith("#"):
             continue  # prose comment
         if current is None:
-            raise ValueError(
-                f"{SITES_FILE.name}: URL line before any section header: {line}"
-            )
+            raise ValueError(f"{SITES_FILE.name}: URL line before any section header: {line}")
         parsed = urlparse(line)
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
-            raise ValueError(
-                f"{SITES_FILE.name}: not an absolute http(s) URL: {line}"
-            )
+            raise ValueError(f"{SITES_FILE.name}: not an absolute http(s) URL: {line}")
         sites[current].append(line)
     return sites
 
@@ -215,9 +209,7 @@ def _screenshot_ok(evidence: dict, dims: tuple[int, int] | None) -> tuple[bool, 
         return False, f"capped-height-{height}"
     if actual_height <= 0:  # height probe degraded: no cap decision recorded
         return height >= 600, f"height-{height}"
-    return height >= max(0, actual_height - 60), (
-        f"height-{height}-vs-{actual_height}"
-    )
+    return height >= max(0, actual_height - 60), (f"height-{height}-vs-{actual_height}")
 
 
 def _structural_skeleton(html: str) -> list[str]:
@@ -285,7 +277,10 @@ async def _capture_one(url: str) -> tuple[FetchResult | None, str | None, float]
     started = time.monotonic()
     try:
         proc = await asyncio.create_subprocess_exec(
-            sys.executable, _CAPTURE_CHILD, url, env=env,
+            sys.executable,
+            _CAPTURE_CHILD,
+            url,
+            env=env,
             cwd=os.path.dirname(_CAPTURE_CHILD),  # backend/
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
@@ -333,13 +328,13 @@ def _read_output_file(out: str):
 def _kill_tree(pid: int) -> None:
     """Force-kill a process and its whole descendant tree (Windows-only tree
     semantics = taskkill /T). Best-effort: a gone process is fine."""
-    taskkill = os.path.join(
-        os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32", "taskkill.exe"
-    )
+    taskkill = os.path.join(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32", "taskkill.exe")
     try:
         subprocess.run(
             [taskkill, "/F", "/T", "/PID", str(pid)],
-            capture_output=True, check=False, timeout=15,
+            capture_output=True,
+            check=False,
+            timeout=15,
         )
     except Exception:  # noqa: BLE001 — process may already be gone
         logger.debug("taskkill on pid %s failed", pid, exc_info=True)
@@ -459,8 +454,7 @@ async def test_network_category_capture_gate(category: str) -> None:
     correctly-detected on Cloudflare (the two numbers reported separately)."""
     sites = SITE_CATEGORIES[category]
     assert len(sites) >= MINIMUM_SITES[category], (
-        f"{category} has {len(sites)} sites, below the "
-        f"{MINIMUM_SITES[category]} minimum"
+        f"{category} has {len(sites)} sites, below the {MINIMUM_SITES[category]} minimum"
     )
 
     records = []
@@ -471,7 +465,10 @@ async def test_network_category_capture_gate(category: str) -> None:
         _write_report(rec)
         logger.info(
             "capture %-12s %-40s pass=%s %.1fs%s",
-            category, url, rec["pass"], elapsed_s,
+            category,
+            url,
+            rec["pass"],
+            elapsed_s,
             f"  [{rec['note']}]" if rec["note"] else "",
         )
 
@@ -485,9 +482,14 @@ async def test_network_category_capture_gate(category: str) -> None:
     banners = sum(1 for r in records if r["banner_dismissed"] is True)
 
     summary = {
-        "category": category, "sites": n_sites, "clean": clean,
-        "detected": detected, "passed": passed, "avg_s": round(avg, 2),
-        "scroll_capped": scroll_capped, "screenshot_capped": screenshot_capped,
+        "category": category,
+        "sites": n_sites,
+        "clean": clean,
+        "detected": detected,
+        "passed": passed,
+        "avg_s": round(avg, 2),
+        "scroll_capped": scroll_capped,
+        "screenshot_capped": screenshot_capped,
         "banner_dismissed": banners,
     }
     _write_report({"kind": "category-summary", **summary})
@@ -500,8 +502,7 @@ async def test_network_category_capture_gate(category: str) -> None:
         )
     else:
         assert clean >= 0.9 * n_sites, (
-            f"{category}: {clean}/{n_sites} clean captures is below the "
-            f"90% clean-capture bar"
+            f"{category}: {clean}/{n_sites} clean captures is below the 90% clean-capture bar"
         )
 
 
@@ -515,7 +516,9 @@ async def test_network_performance_regression() -> None:
     for label, url in PERF_SITES:
         result, error, elapsed_s = await _capture_one(url)
         rec = {
-            "kind": "perf", "label": label, "url": url,
+            "kind": "perf",
+            "label": label,
+            "url": url,
             "elapsed_s": round(elapsed_s, 2),
             "status": (
                 "ok"
@@ -544,9 +547,7 @@ async def test_network_performance_regression() -> None:
     assert median < PERF_MEDIAN_MAX_S, (
         f"capture-time median {median:.1f}s exceeds the {PERF_MEDIAN_MAX_S}s bar"
     )
-    assert p95 < PERF_P95_MAX_S, (
-        f"capture-time P95 {p95:.1f}s exceeds the {PERF_P95_MAX_S}s bar"
-    )
+    assert p95 < PERF_P95_MAX_S, f"capture-time P95 {p95:.1f}s exceeds the {PERF_P95_MAX_S}s bar"
 
 
 @pytest.mark.network
@@ -581,12 +582,16 @@ async def test_network_capture_consistency() -> None:
         f"heights={first_ev.get('actual_height')}/{second_ev.get('actual_height')} "
         f"times={first_s:.1f}s/{second_s:.1f}s"
     )
-    _write_report({
-        "kind": "consistency", "url": url,
-        "skeleton_similarity": round(skeleton, 4),
-        "length_ratio": round(length_ratio, 3),
-        "first_s": round(first_s, 2), "second_s": round(second_s, 2),
-    })
+    _write_report(
+        {
+            "kind": "consistency",
+            "url": url,
+            "skeleton_similarity": round(skeleton, 4),
+            "length_ratio": round(length_ratio, 3),
+            "first_s": round(first_s, 2),
+            "second_s": round(second_s, 2),
+        }
+    )
 
     assert skeleton >= CONSISTENCY_SKELETON_MIN, (
         f"structural similarity {skeleton:.3f} < {CONSISTENCY_SKELETON_MIN} — "

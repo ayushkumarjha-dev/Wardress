@@ -99,18 +99,20 @@ def test_content_churn_reduced_vs_same_size_infrastructure_churn() -> None:
     OUTSCORED the infrastructure side (0.5009 vs 0.1282) — the refinement
     must invert that ordering, never just shift both."""
     infra = layer2_dom_structure(
-        page(BASE.replace("</head>", "".join(
-            f'<link rel="stylesheet" href="/a{i}.css">' for i in range(120)
-        ) + "</head>")),
+        page(
+            BASE.replace(
+                "</head>",
+                "".join(f'<link rel="stylesheet" href="/a{i}.css">' for i in range(120))
+                + "</head>",
+            )
+        ),
         page(BASE),
     )
     # Same structural magnitude: 20 articles x 6 elements = 120 content
     # elements vs 120 removed <link> tags. Pre-change both scored the full
     # 0.6 weight (content actually OUTSCORED infra 0.5009 vs 0.1282 at a
     # larger magnitude); the refinement must put content strictly below.
-    content = layer2_dom_structure(
-        page(BASE), page(BASE.replace("</body>", _news(20) + "</body>"))
-    )
+    content = layer2_dom_structure(page(BASE), page(BASE.replace("</body>", _news(20) + "</body>")))
     assert infra["evidence"]["churn_class"] == "infrastructure"
     assert infra["score"] == pytest.approx(_expected_churn_contribution(infra, 0.6))
     assert content["score"] < infra["score"]
@@ -121,9 +123,13 @@ def test_infrastructure_churn_keeps_full_weight() -> None:
     EXACTLY as the pre-change formula — the refinement only ever reduces the
     content-only case."""
     infra = layer2_dom_structure(
-        page(BASE.replace("</head>", "".join(
-            f'<link rel="stylesheet" href="/a{i}.css">' for i in range(120)
-        ) + "</head>")),
+        page(
+            BASE.replace(
+                "</head>",
+                "".join(f'<link rel="stylesheet" href="/a{i}.css">' for i in range(120))
+                + "</head>",
+            )
+        ),
         page(BASE),
     )
     ev = infra["evidence"]
@@ -195,9 +201,7 @@ def test_hidden_content_farm_in_content_tags_still_scores_high() -> None:
     """Guard: hidden-element detection is untouched — a farm of hidden
     <div>s (content tags) still hits the sensitive boost at >= 0.95 even
     though its tag churn now classifies as content (Phase 23's pin)."""
-    farm = "".join(
-        '<div class="row" style="display:none"><p>spam</p></div>' for _ in range(12)
-    )
+    farm = "".join('<div class="row" style="display:none"><p>spam</p></div>' for _ in range(12))
     result = layer2_dom_structure(page(BASE), page(BASE.replace("</body>", farm + "</body>")))
     ev = result["evidence"]
     assert ev["hidden_count"]["current"] - ev["hidden_count"]["baseline"] == 12

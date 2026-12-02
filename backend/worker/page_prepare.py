@@ -169,5 +169,3 @@ async def wait_for_content_stable(
     except Exception:  # noqa: BLE001 — stability probing must never fail a capture
         logger.debug("Content-stability probe degraded; capture continues", exc_info=True)
         return evidence
-
-

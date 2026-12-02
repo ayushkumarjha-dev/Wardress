@@ -228,7 +228,6 @@ def test_every_attack_axis_meets_the_detection_floor() -> None:
         )
 
 
-
 def test_benign_dynamic_rows_stay_below_the_material_change_band() -> None:
     """Every benign-dynamic row must fuse strictly below the adaptive-cadence
     material bar — churn may never permanently tighten a site's scan
@@ -283,10 +282,9 @@ def test_committed_artifact_matches_a_fresh_rebuild(rebuilt_pair) -> None:
 
 
 def test_detection_layers_doc_documents_the_regression_corpus() -> None:
-    text = (
-        Path(__file__).resolve().parents[2] / "docs" / "detection-layers.mdx"
-    ).read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parents[2] / "docs" / "detection-layers.mdx").read_text(
+        encoding="utf-8"
+    )
     assert "regression_corpus.json" in text
     assert "build_regression_corpus.py" in text
     assert "test_detection_regression.py" in text
-

@@ -553,9 +553,7 @@ def layer2_dom_structure(baseline: PageData, current: PageData) -> dict:
     # (added or removed) is treated as publishing churn; any infrastructure,
     # interactive, or unknown tag in the delta keeps the full weight. With no
     # churn the weight is irrelevant (churn_score is 0).
-    non_content_churn = any(
-        tag not in _CONTENT_CHURN_TAGS for tag in (*added, *removed)
-    )
+    non_content_churn = any(tag not in _CONTENT_CHURN_TAGS for tag in (*added, *removed))
     content_only_churn = churn > 0 and not non_content_churn
     churn_weight = _CONTENT_CHURN_WEIGHT if content_only_churn else _CHURN_WEIGHT
 

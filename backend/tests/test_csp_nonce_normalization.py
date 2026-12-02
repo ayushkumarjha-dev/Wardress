@@ -309,7 +309,6 @@ class TestCspReportOnlyIsADifferentHeader:
         _assert_no_header_noise(result)
 
 
-
 class TestOtherHeaderFormattingNoise:
     def test_referrer_policy_case_and_whitespace_is_silent(self):
         base = dict(BASE_HEADERS, **{"referrer-policy": "strict-origin-when-cross-origin"})
@@ -342,8 +341,7 @@ class TestDirectionalScoringIntactAfterNormalization:
         }
         hardened = {
             "content-security-policy": (
-                "default-src 'self'; script-src 'nonce-ZZZZ' 'strict-dynamic'; "
-                "object-src 'none'"
+                "default-src 'self'; script-src 'nonce-ZZZZ' 'strict-dynamic'; object-src 'none'"
             ),
             "strict-transport-security": "max-age=63072000; includeSubDomains",
             "x-frame-options": "DENY",

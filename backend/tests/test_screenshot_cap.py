@@ -182,9 +182,7 @@ async def browser():
 # --- real-browser tests (hermetic: local server only) -------------------------
 
 
-async def test_take_screenshot_real_browser_short_and_tall_pages(
-    browser, cap_target
-) -> None:
+async def test_take_screenshot_real_browser_short_and_tall_pages(browser, cap_target) -> None:
     """Short page: full-height PNG, not capped. Tall page: the raster is
     capped to exactly MAX_SCREENSHOT_HEIGHT and is still a valid PNG
     (what the visual-diff layer needs)."""

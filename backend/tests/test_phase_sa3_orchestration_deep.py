@@ -120,9 +120,7 @@ async def _ready_baseline(db_factory, site_id) -> Baseline:
 # ==========================================================================
 
 
-async def test_4b1_unrecoverable_alert_window_is_measured_and_bounded(
-    db_factory, sent_tasks
-):
+async def test_4b1_unrecoverable_alert_window_is_measured_and_bounded(db_factory, sent_tasks):
     """Quantifies AUDIT-4B-1's window instead of asserting it is "sub-second".
 
     The unrecoverable part is the span between the scan's terminal commit
@@ -275,9 +273,9 @@ async def test_pending_row_from_a_lost_publish_only_recovers_after_a_full_interv
 
     # The orphan is NOT yet stale: STALE_INFLIGHT is measured from created_at.
     assert (due_again - datetime.now(UTC)) > STALE_INFLIGHT
-    assert not beat_tasks.is_stale(
-        datetime.now(UTC) - timedelta(seconds=5), None
-    ), "a 5-second-old pending row must not be treated as stale"
+    assert not beat_tasks.is_stale(datetime.now(UTC) - timedelta(seconds=5), None), (
+        "a 5-second-old pending row must not be treated as stale"
+    )
 
     # Simulate the site becoming due again one interval later: only THEN is
     # the orphan superseded and a replacement scan enqueued. The orphan must
@@ -289,9 +287,7 @@ async def test_pending_row_from_a_lost_publish_only_recovers_after_a_full_interv
         orphan_row.created_at = datetime.now(UTC) - STALE_INFLIGHT - timedelta(minutes=1)
         await db.commit()
     enqueued: list = []
-    beat_tasks.celery_app.send_task = lambda name, args=None, **k: enqueued.append(
-        (name, args)
-    )
+    beat_tasks.celery_app.send_task = lambda name, args=None, **k: enqueued.append((name, args))
     stats = await beat_tasks._dispatch_due_scans()
     assert stats["recovered_stale"] == 1
     assert stats["enqueued"] == 1
@@ -525,9 +521,7 @@ async def test_the_raw_index_violation_itself_is_what_the_dispatcher_swallows(
 # ==========================================================================
 
 
-async def test_stuck_pending_baseline_is_never_touched_by_any_beat_task(
-    db_factory, sent_tasks
-):
+async def test_stuck_pending_baseline_is_never_touched_by_any_beat_task(db_factory, sent_tasks):
     """DEEPENING of AUDIT-4B-5's residue note.
 
     AUDIT-4B-5 recorded that stuck pending/capturing BASELINES have no
@@ -597,14 +591,12 @@ async def test_stuck_pending_baseline_is_never_touched_by_any_beat_task(
     # The stale one is reclaimable — but only via this explicit call.
     async with db_factory() as db:
         s = await db.get(Site, site_a.id)
-        before = (
-            await db.scalar(
-                select(func.count())
-                .select_from(Baseline)
-                .where(
-                    Baseline.site_id == site_a.id,
-                    Baseline.status == BaselineStatus.pending,
-                )
+        before = await db.scalar(
+            select(func.count())
+            .select_from(Baseline)
+            .where(
+                Baseline.site_id == site_a.id,
+                Baseline.status == BaselineStatus.pending,
             )
         )
         assert before == 1
@@ -1058,9 +1050,7 @@ async def test_concurrent_site_delete_during_scan_completion_is_clean(
         assert await db.get(Scan, scan_id) is None
         assert (
             await db.scalar(
-                select(func.count())
-                .select_from(Baseline)
-                .where(Baseline.site_id == site.id)
+                select(func.count()).select_from(Baseline).where(Baseline.site_id == site.id)
             )
             == 0
         )
@@ -1069,9 +1059,7 @@ async def test_concurrent_site_delete_during_scan_completion_is_clean(
     site_b = await _make_site(db_factory)
     baseline_b = await _ready_baseline(db_factory, site_b.id)
     async with db_factory() as db:
-        scan_b = Scan(
-            site_id=site_b.id, baseline_id=baseline_b.id, status=ScanStatus.pending
-        )
+        scan_b = Scan(site_id=site_b.id, baseline_id=baseline_b.id, status=ScanStatus.pending)
         db.add(scan_b)
         await db.commit()
         await db.refresh(scan_b)
@@ -1121,9 +1109,7 @@ async def test_concurrent_site_delete_during_scan_completion_is_clean(
     # Positive control: the ordinary failure path DOES set the verdict.
     control_baseline = await _ready_baseline(db_factory, site_c.id)
     async with db_factory() as db:
-        other = Scan(
-            site_id=site_c.id, status=ScanStatus.pending, baseline_id=control_baseline.id
-        )
+        other = Scan(site_id=site_c.id, status=ScanStatus.pending, baseline_id=control_baseline.id)
         db.add(other)
         await db.commit()
         await db.refresh(other)
@@ -1178,9 +1164,7 @@ async def test_beat_tick_at_the_50_site_cap_is_far_below_the_soft_time_limit(
             for r in rows:
                 r.next_scan_at = datetime.now(UTC) - timedelta(minutes=1)
             stale_rows = (
-                await db.scalars(
-                    select(Scan).where(Scan.status == ScanStatus.pending)
-                )
+                await db.scalars(select(Scan).where(Scan.status == ScanStatus.pending))
             ).all()
             for r in stale_rows:
                 r.status = ScanStatus.completed

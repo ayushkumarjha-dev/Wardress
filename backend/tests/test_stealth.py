@@ -157,7 +157,7 @@ def test_fetch_page_applies_stealth_before_route_guard() -> None:
     both functions' sources."""
     src = inspect.getsource(fetch_page) + inspect.getsource(_capture_attempt)
     assert "apply_stealth(context)" in src
-    assert "page.route(\"**/*\", _make_ssrf_route_guard(" in src
+    assert 'page.route("**/*", _make_ssrf_route_guard(' in src
     assert src.index("apply_stealth(context)") < src.index("_make_ssrf_route_guard(")
     assert "BROWSER_LAUNCH_ARGS" in src
 

@@ -177,9 +177,7 @@ class FakePage:
 async def test_dismiss_clicks_first_visible_match() -> None:
     first = FakeElement()
     second = FakeElement()
-    page = FakePage(
-        [FakeFrame({"#onetrust-accept-btn-handler": first, ".cc-accept-all": second})]
-    )
+    page = FakePage([FakeFrame({"#onetrust-accept-btn-handler": first, ".cc-accept-all": second})])
     evidence = await dismiss_banners(page, timeout_ms=100)
     assert evidence["dismissed"] is True
     assert evidence["selector"] == "#onetrust-accept-btn-handler"
@@ -229,9 +227,7 @@ async def test_dismiss_skips_offscreen_button() -> None:
 async def test_dismiss_click_failure_tries_next_selector() -> None:
     broken = FakeElement(click_fails=True)
     good = FakeElement()
-    page = FakePage(
-        [FakeFrame({"#onetrust-accept-btn-handler": broken, "#accept-cookies": good})]
-    )
+    page = FakePage([FakeFrame({"#onetrust-accept-btn-handler": broken, "#accept-cookies": good})])
     evidence = await dismiss_banners(page, timeout_ms=100)
     assert evidence["dismissed"] is True
     assert evidence["selector"] == "#accept-cookies"

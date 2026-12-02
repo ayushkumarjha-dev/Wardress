@@ -13,8 +13,8 @@ from worker.detection.dom import layer2_dom_structure
 from worker.detection.fusion import layer9_fusion
 from worker.detection.metadata import layer6_security_metadata
 from worker.detection.pipeline import run_detection
-from worker.detection.signatures import _new_text, extract_visible_text, layer5_signatures
 from worker.detection.semantics import layer8_semantics
+from worker.detection.signatures import _new_text, extract_visible_text, layer5_signatures
 from worker.detection.suppress import build_suppression, suppressed_copy
 from worker.detection.types import PageData, ScanPageData
 from worker.hashing import content_sha256
@@ -31,7 +31,8 @@ def _pair(base_html: str, current_html: str) -> tuple[PageData, ScanPageData]:
         html=base_html, final_url="https://acme.com/", content_hash=content_sha256(base_html)
     )
     c = ScanPageData(
-        html=current_html, final_url="https://acme.com/",
+        html=current_html,
+        final_url="https://acme.com/",
         content_hash=content_sha256(current_html),
     )
     return b, c
@@ -47,13 +48,12 @@ class TestAUDIT4x1NewTextGranularity:
         b, c = _pair(UNPUNCTUATED_BASE, current)
         new = _new_text(extract_visible_text(UNPUNCTUATED_BASE), extract_visible_text(current))
         assert new == extract_visible_text(current)  # whole page reads as "new"
+
     def test_baseline_present_profanity_scores_on_benign_edit(self) -> None:
         current = UNPUNCTUATED_BASE.replace("ship quality", "ship premium quality")
         b, c = _pair(UNPUNCTUATED_BASE, current)
         r5 = layer5_signatures(b, c)
         assert r5["score"] == 0.25  # the word "fuck" was always in the baseline
-
-
 
     def test_baseline_present_aggression_scores_on_benign_edit(self) -> None:
         base = (
@@ -83,13 +83,16 @@ class TestAUDIT4x2MetadataProbeTransient:
 
     def test_tls_probe_transient_scores_06_measured(self) -> None:
         b = PageData(
-            html=UNPUNCTUATED_BASE, final_url="https://acme.com/",
+            html=UNPUNCTUATED_BASE,
+            final_url="https://acme.com/",
             content_hash=content_sha256(UNPUNCTUATED_BASE),
             tls={"fingerprint_sha256": "a" * 64},
         )
         c = ScanPageData(
-            html=UNPUNCTUATED_BASE, final_url="https://acme.com/",
-            content_hash=content_sha256(UNPUNCTUATED_BASE), tls=None,
+            html=UNPUNCTUATED_BASE,
+            final_url="https://acme.com/",
+            content_hash=content_sha256(UNPUNCTUATED_BASE),
+            tls=None,
         )
         r6 = layer6_security_metadata(b, c)
         assert r6["score"] == 0.6

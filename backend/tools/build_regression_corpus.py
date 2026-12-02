@@ -208,7 +208,6 @@ def _content_peak(features: list[float], skipped: set[str]) -> float:
     )
 
 
-
 def validate(samples: list[dict]) -> dict:
     """Fail the build loudly rather than regenerate a regressed corpus into
     the artifact. Returns evidence recorded in the artifact's meta."""
@@ -337,4 +336,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

@@ -20,8 +20,7 @@ from worker.fetcher import BROWSER_LAUNCH_ARGS, FetchResult, _classify_capture_q
 from worker.page_prepare import auto_scroll_page
 
 HTML = (
-    "<html><head><title>static</title></head>"
-    "<body><h1>wardress-evidence-fixture</h1></body></html>"
+    "<html><head><title>static</title></head><body><h1>wardress-evidence-fixture</h1></body></html>"
 )
 
 

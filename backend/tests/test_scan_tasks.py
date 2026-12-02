@@ -381,9 +381,7 @@ async def test_scan_persists_capture_evidence(db_factory, monkeypatch: pytest.Mo
         "capture_quality": "full",
     }
 
-    async def evidencing_fetch(
-        url: str, *, allow_private_networks: bool = False
-    ) -> FetchResult:
+    async def evidencing_fetch(url: str, *, allow_private_networks: bool = False) -> FetchResult:
         result = _fetch_result()
         result.capture_evidence = evidence
         return result

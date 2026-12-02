@@ -168,9 +168,7 @@ async def test_backlogged_pending_scan_superseded_by_dispatch_tick(db_factory, s
     original message was merely sitting in a broker backlog (not lost), its
     eventual delivery no-ops on the failed status — the cost is a failed
     history row and one extra no-op message, not a double scan."""
-    site = await _make_site(
-        db_factory, next_scan_at=datetime.now(UTC) - timedelta(minutes=1)
-    )
+    site = await _make_site(db_factory, next_scan_at=datetime.now(UTC) - timedelta(minutes=1))
     baseline = await _add_ready_baseline(db_factory, site.id)
     async with db_factory() as db:
         backlogged = Scan(
@@ -204,9 +202,7 @@ async def test_inflight_skip_still_advances_next_scan_at(db_factory, sent_tasks)
     """The dispatcher advances next_scan_at (claim) BEFORE the in-flight
     check, so a tick that enqueues nothing because a fresh scan is running
     still pushes the schedule out one interval."""
-    site = await _make_site(
-        db_factory, next_scan_at=datetime.now(UTC) - timedelta(minutes=1)
-    )
+    site = await _make_site(db_factory, next_scan_at=datetime.now(UTC) - timedelta(minutes=1))
     baseline = await _add_ready_baseline(db_factory, site.id)
     async with db_factory() as db:
         db.add(
@@ -256,4 +252,3 @@ def test_repeated_material_risk_transients_hold_cadence_at_base_quarter():
         current = next_interval_after_scan(base, current, changed=False)
     assert ladder == [360, 540, 810, 1215]
     assert current == base
-

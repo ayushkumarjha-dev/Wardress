@@ -79,7 +79,6 @@ def _wire_sessions(monkeypatch: pytest.MonkeyPatch, db_factory):
     return sent
 
 
-
 async def _flagged_alert(db_factory, *, age_minutes: int = 0) -> uuid.UUID:
     """Site + completed flagged scan + alert row (optionally aged past the
     resweep's grace period)."""
@@ -120,9 +119,7 @@ async def _add_channel(db_factory, name: str) -> None:
 # --- AUDIT-4D-1: mid-delivery crash orphans every later channel ------------
 
 
-async def test_crash_mid_delivery_orphans_remaining_channels_permanently(
-    db_factory, monkeypatch
-):
+async def test_crash_mid_delivery_orphans_remaining_channels_permanently(db_factory, monkeypatch):
     """A hard death (kill / DB hiccup / unexpected exception) after the
     first channel's per-channel commit leaves later channels with NO row:
     the any-row-exists guard reports "already-delivered" forever, and the
@@ -203,8 +200,6 @@ async def test_no_channel_alert_resweep_reenqueues_forever(db_factory):
     assert stats2["alerts_reenqueued"] == 1  # matches again, every sweep
     async with db_factory() as db:
         assert (await db.scalars(select(AlertDelivery))).all() == []
-
-
 
 
 # --- AUDIT-4D-5: cooldown anchored to created_at, not executed_at ----------

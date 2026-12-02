@@ -62,10 +62,7 @@ def _onetrust_alert_box_closed_value() -> str:
     """OneTrust's OptanonAlertBoxClosed carries the dismissal timestamp
     in its `YYYY.M.D+HH:MM:SS` shape."""
     now = datetime.now(UTC)
-    return (
-        f"{now.year}.{now.month}.{now.day}"
-        f"+{now.hour:02d}:{now.minute:02d}:{now.second:02d}"
-    )
+    return f"{now.year}.{now.month}.{now.day}+{now.hour:02d}:{now.minute:02d}:{now.second:02d}"
 
 
 def _cookiebot_value() -> str:
@@ -168,8 +165,7 @@ CONSENT_COOKIES: list[dict] = [
     {
         "name": "osano_consentmanager",
         "value": (
-            '{"essential":true,"analytics":true,"marketing":true,'
-            '"storage":true,"version":"1.0"}'
+            '{"essential":true,"analytics":true,"marketing":true,"storage":true,"version":"1.0"}'
         ),
     },
     # tarteaucitron.js

@@ -63,9 +63,7 @@ def test_retry_constants_shape() -> None:
 
 
 def test_classify_goto_failure_transient_paths() -> None:
-    assert _classify_goto_failure(
-        PlaywrightTimeoutError("Page.goto: Timeout 30000ms exceeded.")
-    )
+    assert _classify_goto_failure(PlaywrightTimeoutError("Page.goto: Timeout 30000ms exceeded."))
     assert _classify_goto_failure(
         PlaywrightError("Page.goto: net::ERR_CONNECTION_REFUSED at https://x/")
     )
@@ -87,10 +85,7 @@ def test_classify_goto_failure_permanent_paths() -> None:
         )
         is None
     )
-    assert (
-        _classify_goto_failure(PlaywrightError("Page.goto: something unexpected"))
-        is None
-    )
+    assert _classify_goto_failure(PlaywrightError("Page.goto: something unexpected")) is None
 
 
 @pytest.fixture()
@@ -142,9 +137,7 @@ async def test_permanent_fetch_error_is_never_retried(fast_retry, monkeypatch) -
     assert len(calls) == 1
 
 
-async def test_transient_nav_error_retries_once_then_fails(
-    fast_retry, monkeypatch
-) -> None:
+async def test_transient_nav_error_retries_once_then_fails(fast_retry, monkeypatch) -> None:
     """The retry cap: a persistently transient goto failure gets exactly
     one retry, at the REDUCED nav timeout, carrying retry_count=1, and the
     final error is a user-safe FetchError."""
@@ -167,9 +160,7 @@ async def test_transient_nav_error_retries_once_then_fails(
     assert [rc for _, rc in calls] == [0, 1]
 
 
-async def test_transient_nav_error_recovers_on_second_attempt(
-    fast_retry, monkeypatch
-) -> None:
+async def test_transient_nav_error_recovers_on_second_attempt(fast_retry, monkeypatch) -> None:
     """The point of the phase: a transient failure followed by a healthy
     attempt yields a successful capture whose evidence records the retry."""
     calls: list = []
@@ -202,9 +193,7 @@ async def test_transient_nav_error_recovers_on_second_attempt(
     assert result.capture_evidence["retry_count"] == 1
 
 
-async def test_unsolved_challenge_retries_with_longer_wait(
-    fast_retry, monkeypatch
-) -> None:
+async def test_unsolved_challenge_retries_with_longer_wait(fast_retry, monkeypatch) -> None:
     """A challenge that didn't auto-solve retries ONCE with the longer
     wait window (and the reduced nav timeout); the second attempt's
     success is a normal capture with retry_count=1."""
@@ -237,9 +226,7 @@ async def test_unsolved_challenge_retries_with_longer_wait(
     assert result.capture_evidence["retry_count"] == 1
 
 
-async def test_unsolved_challenge_on_both_attempts_fails_after_two(
-    fast_retry, monkeypatch
-) -> None:
+async def test_unsolved_challenge_on_both_attempts_fails_after_two(fast_retry, monkeypatch) -> None:
     """The challenge retry is also capped at one: a challenge that
     outlasts the LONGER wait too fails the capture with the same
     user-safe bot-protection message, after exactly 2 attempts."""
@@ -262,9 +249,7 @@ async def test_unsolved_challenge_on_both_attempts_fails_after_two(
     assert calls == [CHALLENGE_WAIT_MS, CHALLENGE_RETRY_WAIT_MS]
 
 
-async def test_retry_logs_warning_with_reason(
-    fast_retry, monkeypatch, caplog
-) -> None:
+async def test_retry_logs_warning_with_reason(fast_retry, monkeypatch, caplog) -> None:
     """Operator visibility: every retry decision is logged at WARNING with
     the reason (scan_tasks stores only the final error)."""
     import logging
@@ -399,9 +384,7 @@ async def test_fetch_page_retries_unsolved_challenge_with_longer_wait(
     assert result.screenshot.startswith(b"\x89PNG")
 
 
-async def test_fetch_page_never_exceeds_two_total_attempts(
-    retry_target, fast_retry_env
-) -> None:
+async def test_fetch_page_never_exceeds_two_total_attempts(retry_target, fast_retry_env) -> None:
     """The cap, end to end: a server that hangs on EVERY request gets
     exactly two navigation attempts before the capture fails."""
     base, plan, state = retry_target

@@ -307,4 +307,3 @@ def merge_summaries(a: dict[str, int], b: dict[str, int]) -> dict[str, int]:
         if total > 0:
             merged[key] = total
     return merged
-
